@@ -1,11 +1,12 @@
 # c-suite
 
-Security tools for Claude Code. One command installs a `/CISO` skill and an automatic pre-push security hook that catches common vulnerabilities before they hit GitHub.
+Security and database tools for Claude Code. One command installs `/CISO` and `/CDO` skills — run them on demand in any project.
 
 ## What's included
 
-### `/CISO` — on-demand security audit
-Run `/CISO` in any Claude Code session to get a full security report:
+### `/CISO` — security audit
+
+Run `/CISO` in any Claude Code session for a full security report:
 - Hardcoded secrets and API keys
 - `.env` files tracked in git
 - Injection risks (XSS, SQL, command injection)
@@ -15,16 +16,21 @@ Run `/CISO` in any Claude Code session to get a full security report:
 - Secrets leaked in logs
 - Dependency vulnerabilities (`npm audit`, `pip-audit`, `govulncheck`)
 
+### `/CDO` — database audit
+
+Run `/CDO` in any Claude Code session for a full database security and architecture report:
+- Tables missing RLS in Supabase/PostgreSQL
+- UPDATE policies missing `WITH CHECK` (row ownership reassignment risk)
+- Deprecated `auth.role()` usage and `user_metadata` in RLS policies
+- `SECURITY DEFINER` functions and views without `security_invoker`
+- Sensitive columns stored as plain TEXT (API keys, secrets, webhooks)
+- Unbounded queries with no `.limit()` / `LIMIT`
+- `getSession()` used for authorization (stale JWT risk)
+- Missing indexes on FK columns
+- **Migration compatibility gate** — before applying any migration via MCP, scans app code for references to dropped/renamed columns and issues a SAFE / APPLY+DEPLOY / BLOCKED verdict
+- Live DB checks via Supabase MCP if connected (`get_advisors`, RLS gaps, policy audit)
+
 Output is a structured report with severity levels (CRITICAL / HIGH / MEDIUM / LOW) and specific file:line citations.
-
-### Pre-push hook — automatic scan on `git push`
-Every time Claude runs a `git push` command, the hook fires first and scans the diff for:
-- Secrets being pushed
-- Injection patterns in new code
-- Insecure crypto additions
-- Debug flags
-
-If CRITICAL or HIGH issues are found, Claude blocks the push and asks you to fix them first.
 
 ## Requirements
 
@@ -39,27 +45,22 @@ cd c-suite
 ./install.sh
 ```
 
-Then restart Claude Code, or open `/hooks` once in the UI to reload config.
+Then restart Claude Code.
 
 ## Uninstall
 
-Remove the files and settings entry manually:
-
 ```bash
 rm ~/.claude/commands/CISO.md
-rm ~/.claude/hooks/ciso-prepush.sh
+rm ~/.claude/commands/CDO.md
 ```
-
-Then remove the `hooks.PreToolUse` entry for `ciso-prepush` from `~/.claude/settings.json`.
 
 ## Structure
 
 ```
 c-suite/
 ├── commands/
-│   └── CISO.md              # /CISO skill — prompt instructions for Claude
-├── hooks/
-│   └── ciso-prepush.sh      # pre-push hook script (Python inside bash)
-├── install.sh               # one-command installer
+│   ├── CISO.md   # /CISO skill
+│   └── CDO.md    # /CDO skill
+├── install.sh    # one-command installer
 └── README.md
 ```
