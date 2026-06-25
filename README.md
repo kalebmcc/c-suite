@@ -1,6 +1,6 @@
 # c-suite
 
-Security and database tools for Claude Code. One command installs `/CISO` and `/CDO` skills — run them on demand in any project.
+Security, database, and product tools for Claude Code. One command installs `/CISO`, `/CDO`, and `/CPO` skills — run them on demand in any project.
 
 ## What's included
 
@@ -32,6 +32,18 @@ Run `/CDO` in any Claude Code session for a full database security and architect
 
 Output is a structured report with severity levels (CRITICAL / HIGH / MEDIUM / LOW) and specific file:line citations.
 
+### `/CPO` — product audit
+
+Run `/CPO` in any Claude Code session for a full product strategy report:
+- Feature inventory — every screen and route rated Full / Partial / Shell
+- Value drivers — which capabilities deliver the most to customers right now
+- Completeness gaps — hollow features, broken journeys, and stubs with user impact
+- Monetization state — whether billing is wired and tier limits are enforced
+- Prioritized next features — ranked by customer impact × build leverage, with specific files to touch
+- Quick wins — high-signal improvements achievable in under a day
+
+Works across any stack (Next.js, FastAPI, Django, Rails, Go, etc.) and any project type.
+
 ## Requirements
 
 - [Claude Code](https://claude.ai/code) installed
@@ -52,6 +64,7 @@ Then restart Claude Code.
 ```bash
 rm ~/.claude/commands/CISO.md
 rm ~/.claude/commands/CDO.md
+rm ~/.claude/commands/CPO.md
 ```
 
 ## Structure
@@ -60,7 +73,8 @@ rm ~/.claude/commands/CDO.md
 c-suite/
 ├── commands/
 │   ├── CISO.md   # /CISO skill
-│   └── CDO.md    # /CDO skill
+│   ├── CDO.md    # /CDO skill
+│   └── CPO.md    # /CPO skill
 ├── install.sh    # one-command installer
 └── README.md
 ```
